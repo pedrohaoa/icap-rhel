@@ -1,0 +1,27 @@
+# mdicapsrv.ignition.example
+# ============================================================
+# Ignition file para MetaDefender ICAP Server — Base de datos local standalone
+#
+# INSTRUCCIONES:
+# 1. Copiar a /etc/mdicapsrv/mdicapsrv.ignition ANTES de instalar el RPM
+# 2. Sustituir <CONTRASEÑA_SEGURA> por una contraseña real
+# 3. Ajustar permisos: chmod 640 && chown root:root
+# 4. Tras la instalación: sudo sed -i '/^password=/d' /etc/mdicapsrv/mdicapsrv.ignition
+#
+# RESTRICCIONES:
+# - Solo caracteres ASCII en 'user' y 'password' (sin Unicode, sin emojis)
+# - Sin espacios en los valores
+# - El directorio /etc/mdicapsrv/ debe existir antes de crear este archivo
+#
+# MODOS DISPONIBLES:
+# type=local    → PostgreSQL bundleado en /usr/lib/mdicapsrv/postgres/ (este archivo)
+# type=remote   → PostgreSQL externo (cambiar host, port, user, password)
+#
+# ============================================================
+
+[dbserver]
+type=local
+host=localhost
+port=5432
+user=postgres
+password=<CONTRASEÑA_SEGURA_ASCII>

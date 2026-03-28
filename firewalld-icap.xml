@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  firewalld-icap.xml
+  Zona de firewall para MetaDefender ICAP Server
+
+  Uso:
+    sudo cp firewalld-icap.xml /etc/firewalld/zones/icap.xml
+    sudo firewall-cmd --reload
+    sudo firewall-cmd --set-default-zone=icap
+
+  O aplicar reglas permanentes a la zona public existente:
+    sudo firewall-cmd --permanent --add-port=1344/tcp
+    sudo firewall-cmd --permanent --add-port=1345/tcp
+    sudo firewall-cmd --permanent --add-port=8048/tcp
+    sudo firewall-cmd --reload
+
+  Puertos:
+    1344/tcp  → ICAP sin TLS  (F5 WAF → ICAP Server)
+    1345/tcp  → ICAP con TLS  (F5 WAF → ICAP Server, producción)
+    8048/tcp  → Management UI (nginx, acceso administración)
+
+  Nota de seguridad:
+    En producción, restringir 8048 solo a IPs de administración:
+    sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4"
+      source address="<ADMIN_IP>/32" port port="8048" protocol="tcp" accept'
+    Y eliminar la regla abierta:
+    sudo firewall-cmd --permanent --remove-port=8048/tcp
+-->
+<zone>
+  <short>ICAP Server</short>
+  <description>Zona para MetaDefender ICAP Server - PoC</description>
+
+  <!-- ICAP sin TLS - tráfico F5 WAF -->
+  <port protocol="tcp" port="1344"/>
+
+  <!-- ICAP con TLS - tráfico F5 WAF (producción) -->
+  <port protocol="tcp" port="1345"/>
+
+  <!-- Management UI nginx - restringir en producción -->
+  <port protocol="tcp" port="8048"/>
+
+</zone>
