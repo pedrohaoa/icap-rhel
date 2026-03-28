@@ -9,13 +9,13 @@
 
 ## Contexto del Proyecto
 
-PoC on-premises de **OPSWAT MetaDefender** integrado con **F5 Advanced WAF** vía protocolo ICAP,
-con foco en proteger un portal documental / NAS bancario con latencia aceptable para el usuario final.
+PoC local (On-premises) de **OPSWAT MetaDefender** integrado con **F5 BIG-IP** vía protocolo ICAP,
+con foco en proteger un portal documental / NAS con latencia aceptable para el usuario final.
 
 ### Caso de Uso
 
-Ficheros de cliente final (banca digital, contratación, etc.) que llegan desde el exterior al portal
-documental y se almacenan en el NAS. El objetivo es **sanitizar (Deep CDR) y validar el tipo real
+Ficheros de cliente final (Adobe, Imágenes, Office) que llegan desde el exterior al portal
+documental y se almacenan en el NAS. El objetivo es **sanear (con Deep CDR) y validar el tipo real
 de fichero** antes de persistirlo, manteniendo el flujo transparente al desarrollo y controlando la
 latencia de subida.
 
@@ -32,8 +32,7 @@ latencia de subida.
                                         │ HTTP/HTTPS upload
                                         ▼
                                ┌─────────────────┐
-                               │   F5 Advanced   │
-                               │      WAF        │
+                               │   F5        │
                                │                 │
                                │  iRule:         │
                                │  · Steering por │
@@ -69,7 +68,7 @@ latencia de subida.
                    ✅ ALLOW                     ❌ BLOCK
               Fichero sanitizado           · True type mismatch
               (CDR aplicado)              · Malware detectado
-              retorna a WAF               · Tipo no permitido
+              retorna a F5               · Tipo no permitido
               → NAS / flujo normal        → HTTP 403 al cliente
 ```
 
@@ -80,10 +79,10 @@ latencia de subida.
 | Componente | Requisito mínimo | Usado en PoC |
 |---|---|---|
 | CPU | 4 cores | 4 cores (VMware) |
-| RAM | 4 GB | 7.5 GB |
-| Disco `/` | 20 GB libres | 39 GB libres |
+| RAM | 4 GB | 8 GB |
+| Disco `/` | 20 GB libres | 50 GB libres |
 | SO | RHEL 8/9 x86_64 | RHEL 9.7 (Plow) |
-| Virtualización | Bare metal / VMware | VMware 20,1 |
+| Virtualización | Bare metal / VMware | VMware STD8/Pro25 |
 | Kernel | 4.x+ | 5.14.0-611.42.1.el9_7 |
 | systemd | 252+ | 252 |
 | Suscripción RHEL | Activa (BaseOS + AppStream) | Simple Content Access |
@@ -104,8 +103,8 @@ latencia de subida.
 | Adobe PDF | .pdf | ✅ Deep CDR |
 | Imágenes | .jpg .jpeg .png | ✅ CDR básico |
 | Office | .doc .docx .xls .xlsx .odt | ✅ Deep CDR |
-| Excluido | .pptx .ppt | ❌ Bloqueado en WAF |
-| Cualquier otro | — | ❌ Bloqueado en WAF |
+| Excluido | .pptx .ppt | ❌ Bloqueado en F5 |
+| Cualquier otro | — | ❌ Bloqueado en F5 |
 
 ---
 
@@ -290,7 +289,7 @@ Latencia total: 332 ms
 
 ---
 
-## Integración F5 Advanced WAF — iRule ICAP (Pendiente PoC)
+## Integración F5 — iRule ICAP
 
 La iRule de steering selectivo debe implementarse en el F5 con la siguiente lógica:
 
@@ -392,13 +391,13 @@ Advanced está marcado `Override Client IP by Header` con `Name = X-Client-IP`.
 |---|---|---|
 | Malware detectado por multi-AV | MetaDefender Core | BLOCK → HTTP 403 |
 | True File Type mismatch | ICAP Server (FileType engine) | BLOCK → HTTP 403 |
-| Fichero fuera de tipo permitido | F5 WAF (primario) | BLOCK en WAF |
+| Fichero fuera de tipo permitido | F5 (primario) | BLOCK en F5 |
 | Fichero fuera de tipo permitido | MetaDefender Core (secundario) | BLOCK → HTTP 403 |
 | Core inalcanzable (timeout 30s) | ICAP Server | BLOCK (fail-secure) |
 | FileType engine failure | ICAP Server | BLOCK (fail-secure) |
 | Base64 decoding error | ICAP Server | BLOCK |
 | Encoding no soportado | ICAP Server | BLOCK |
-| Fichero > 10 MB | F5 WAF / ICAP Server | BLOCK / Skip ICAP |
+| Fichero > 10 MB | F5 / ICAP Server | BLOCK / Skip ICAP |
 
 ---
 
