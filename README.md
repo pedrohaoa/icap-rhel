@@ -419,7 +419,7 @@ Advanced está marcado `Override Client IP by Header` con `Name = X-Client-IP`.
 ## Referencias
 
 - [OPSWAT MetaDefender ICAP Server Docs](https://docs.opswat.com/mdicsap)
-- [OPSWAT Portal (descarga RPM)](https://portal.opswat.com)
+- [Portal MyOPSWAT (descarga RPM)](https://my.opswat.com)
 - [F5 K4816: XFF Header con SNAT](https://my.f5.com/manage/s/article/K4816)
 - [RFC 3507: ICAP Protocol](https://www.rfc-editor.org/rfc/rfc3507)
 - [EICAR Test File Standard](https://www.eicar.org/download-anti-malware-testfile/)
